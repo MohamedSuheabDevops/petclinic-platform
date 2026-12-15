@@ -78,31 +78,19 @@ The subject points at the **application repo** because the build workflow runs t
 
 ## Procedure: dispatch from the application repo
 
-**When:** After the build workflow has pushed images to ECR.
-**Who:** Owner of the app repo workflow.
-**Time:** 10 minutes.
+**When:** One-time setup of the token the build workflow uses to call this repo.
+**Who:** Owner of both repos.
+**Time:** 5 minutes.
 
-`update-image-tags.yml` lives in the platform repo and runs on `repository_dispatch` (type `app-image-built`). The build workflow must call it as its last step. GitHub's default token cannot dispatch to another repo, so create a token for that and store it in the app repo as `PLATFORM_REPO_DISPATCH_TOKEN`: a fine-grained PAT limited to the platform repo with **Contents: Read and write** (the dispatch API needs it).
+`build-push.yml` (application repo, `.github/workflows/`) ends with a `notify-platform` job that sends `repository_dispatch` type `app-image-built` to `{owner}/petclinic-platform` with `{"sha": "<7 chars>", "services": "<changed services>"}`. GitHub's default token cannot dispatch to another repo, so create a PAT by hand:
 
 **Steps:**
-1. Add the last step of the build job (after the push succeeds):
-   ```yaml
-   - name: Notify platform repo
-     env:
-       GH_TOKEN: ${{ secrets.PLATFORM_REPO_DISPATCH_TOKEN }}
-       SERVICES: customers-service vets-service   # services built in this run; use "all" for all 8
-     run: |
-       curl -fsS -X POST \
-         -H "Authorization: Bearer ${GH_TOKEN}" \
-         -H "Accept: application/vnd.github+json" \
-         https://api.github.com/repos/MohamedSuheabDevops/petclinic-platform/dispatches \
-         -d "{\"event_type\":\"app-image-built\",\"client_payload\":{\"sha\":\"${GITHUB_SHA::7}\",\"services\":\"${SERVICES}\"}}"
-   ```
-2. The application repo is read-only for this platform project, so this change is made in your fork of the app repo, outside this repo.
+1. GitHub, Settings, Developer settings, Fine-grained tokens: new token, resource owner = your account, repository access = only `petclinic-platform`, permission **Contents: Read and write** (the dispatch API requires it). Set a short expiry.
+2. In the application repo add it as the secret `PLATFORM_REPO_TOKEN`.
 
-**Verify:** The platform repo's Actions tab shows an "Update Image Tags" run and a new commit `ci: update image tags to {sha} ({services})` on `main`.
+**Verify:** After a build, the platform repo's Actions tab shows an "Update Image Tags" run and a commit `ci: update image tags to {sha} ({services})` on `main`.
 
-**Rollback:** Delete the step. Tags can still be set by hand (see below).
+**Rollback:** Delete the secret. The build still pushes images; only the tag commit stops, and tags can be set by hand (see below). See [`docs/ci-build-pipeline.md`](./ci-build-pipeline.md) for the build side.
 
 ## Image tag update mechanism
 
