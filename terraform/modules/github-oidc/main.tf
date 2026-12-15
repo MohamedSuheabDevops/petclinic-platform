@@ -12,7 +12,13 @@ locals {
   role_name = "${var.project}-github-actions-role"
 
   # The build workflow runs in the APPLICATION repo, so the subject is that repo's main branch.
-  subject = "repo:${var.github_username}/${var.github_repository}:ref:refs/heads/${var.github_branch}"
+  # GitHub embeds immutable owner/repo IDs in the sub claim for newer repos
+  # (repo:<owner>@<owner-id>/<repo>@<repo-id>:ref:...); match exactly what it issues.
+  use_ids = var.github_owner_id != null && var.github_repository_id != null
+  repo_ref = local.use_ids ? (
+    "${var.github_username}@${var.github_owner_id}/${var.github_repository}@${var.github_repository_id}"
+  ) : "${var.github_username}/${var.github_repository}"
+  subject = "repo:${local.repo_ref}:ref:refs/heads/${var.github_branch}"
 
   repository_arns = [
     for prefix in var.ecr_repository_prefixes :
@@ -74,11 +80,15 @@ data "aws_iam_policy_document" "ecr_push" {
   }
 
   # Push only: layer upload + PutImage, scoped to the project's repositories.
+  # BatchGetImage and DescribeImages are read-only manifest/metadata access that `docker push` uses around
+  # PutImage (BatchGetImage was AccessDenied in CloudTrail); limited to the same repositories.
   statement {
     sid    = "EcrPush"
     effect = "Allow"
     actions = [
       "ecr:BatchCheckLayerAvailability",
+      "ecr:BatchGetImage",
+      "ecr:DescribeImages",
       "ecr:InitiateLayerUpload",
       "ecr:UploadLayerPart",
       "ecr:CompleteLayerUpload",

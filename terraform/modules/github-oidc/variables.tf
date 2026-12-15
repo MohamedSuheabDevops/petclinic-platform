@@ -14,6 +14,28 @@ variable "github_username" {
   }
 }
 
+variable "github_owner_id" {
+  description = "Numeric GitHub ID of the owner (GET https://api.github.com/repos/<owner>/<repo> -> owner.id). GitHub now puts the owner and repo IDs in the OIDC `sub` claim; set both IDs, or neither to use the legacy name-only subject."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.github_owner_id == null || can(regex("^[0-9]+$", var.github_owner_id))
+    error_message = "github_owner_id must be numeric."
+  }
+}
+
+variable "github_repository_id" {
+  description = "Numeric GitHub ID of the application repo (repo `id` from the GitHub API); see github_owner_id."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.github_repository_id == null || can(regex("^[0-9]+$", var.github_repository_id))
+    error_message = "github_repository_id must be numeric."
+  }
+}
+
 variable "github_repository" {
   description = "Application repo whose build workflow pushes images. The trust policy is scoped to this repo (not the platform repo)."
   type        = string

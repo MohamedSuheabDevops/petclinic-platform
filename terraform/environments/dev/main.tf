@@ -119,7 +119,13 @@ module "github_oidc" {
   project           = var.project
   github_username   = "MohamedSuheabDevops"
   github_repository = "spring-petclinic-microservices"
-  github_branch     = "main"
+  # IDs from https://api.github.com/repos/MohamedSuheabDevops/spring-petclinic-microservices
+  github_owner_id      = "355883158"
+  github_repository_id = "1479355259"
+  github_branch        = "main"
+
+  # CI pushes dev images only; prod promotion will add its prefix when it exists.
+  ecr_repository_prefixes = ["petclinic-dev"]
 
   tags = local.common_tags
 }
