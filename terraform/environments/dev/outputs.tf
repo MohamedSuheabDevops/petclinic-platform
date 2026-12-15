@@ -131,3 +131,13 @@ output "secrets_config_server_git_password_secret_arn" {
   description = "Secrets Manager ARN for the Config Server Git password (null if not created)"
   value       = module.secrets.config_server_git_password_secret_arn
 }
+
+output "github_actions_role_arn" {
+  description = "IAM role assumed by GitHub Actions via OIDC (set as AWS_ROLE_ARN in the application repo)"
+  value       = module.github_oidc.role_arn
+}
+
+output "github_oidc_provider_arn" {
+  description = "GitHub Actions OIDC provider ARN"
+  value       = module.github_oidc.oidc_provider_arn
+}

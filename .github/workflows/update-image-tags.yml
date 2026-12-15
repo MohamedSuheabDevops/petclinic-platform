@@ -1,0 +1,96 @@
+# Update Image Tags (CI half of GitOps; PETPLAT-50, PETPLAT-87)
+#
+# Triggered by the application repo's build workflow after it pushed images to ECR:
+#   POST /repos/<platform-repo>/dispatches
+#   {"event_type": "app-image-built",
+#    "client_payload": {"sha": "<commit sha>", "services": "customers-service vets-service"}}
+# `services` is optional: empty or "all" updates all 8 services.
+#
+# This workflow only commits tags to helm-values/. ArgoCD deploys (dev auto-sync, prod manual).
+# It never runs kubectl or touches AWS.
+name: Update Image Tags
+
+on:
+  repository_dispatch:
+    types: [app-image-built]
+
+permissions:
+  contents: write # push the tag commit to this repo; nothing else
+
+# One tag commit at a time so concurrent builds do not race on push.
+concurrency:
+  group: update-image-tags
+  cancel-in-progress: false
+
+jobs:
+  update-tags:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout platform repo
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Validate dispatch payload
+        id: payload
+        env:
+          # Payload is untrusted input: pass it through the environment, never interpolate it into the script.
+          RAW_SHA: ${{ github.event.client_payload.sha }}
+          RAW_SERVICES: ${{ github.event.client_payload.services }}
+        run: |
+          set -euo pipefail
+          ALL="config-server discovery-server api-gateway customers-service visits-service vets-service genai-service admin-server"
+
+          if ! [[ "$RAW_SHA" =~ ^[0-9a-f]{7,40}$ ]]; then
+            echo "::error::payload.sha must be 7-40 lowercase hex characters"; exit 1
+          fi
+          # The build workflow tags images with ${GITHUB_SHA::7}; use the same short form.
+          SHA="${RAW_SHA:0:7}"
+
+          if [ -z "$RAW_SERVICES" ] || [ "$RAW_SERVICES" = "all" ]; then
+            SERVICES="$ALL"
+          else
+            SERVICES=""
+            for s in $RAW_SERVICES; do
+              case " $ALL " in
+                *" $s "*) SERVICES="$SERVICES $s" ;;
+                *) echo "::error::unknown service in payload: $s"; exit 1 ;;
+              esac
+            done
+            SERVICES="${SERVICES# }"
+          fi
+
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "services=$SERVICES" >> "$GITHUB_OUTPUT"
+
+      - name: Update image.tag with yq
+        env:
+          SHA: ${{ steps.payload.outputs.sha }}
+          SERVICES: ${{ steps.payload.outputs.services }}
+        run: |
+          set -euo pipefail
+          yq --version
+          for service in $SERVICES; do
+            f="helm-values/${service}.yaml"
+            test -f "$f"
+            yq -i ".image.tag = \"${SHA}\"" "$f"
+            echo "$f -> $(yq '.image.tag' "$f")"
+          done
+
+      - name: Commit and push
+        env:
+          SHA: ${{ steps.payload.outputs.sha }}
+          SERVICES: ${{ steps.payload.outputs.services }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- helm-values/; then
+            echo "Tags already at ${SHA}; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add helm-values/
+          git commit -m "ci: update image tags to ${SHA} (${SERVICES})"
+          git pull --rebase
+          git push

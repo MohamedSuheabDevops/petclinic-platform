@@ -109,3 +109,17 @@ module "secrets" {
 
   tags = local.common_tags
 }
+
+# GitHub Actions OIDC provider + CI role (ECR push only). Account-wide, so it lives in dev only.
+# github_username is the owner of the application repo fork:
+#   git -C ../spring-petclinic-microservices remote get-url origin
+module "github_oidc" {
+  source = "../../modules/github-oidc"
+
+  project           = var.project
+  github_username   = "MohamedSuheabDevops"
+  github_repository = "spring-petclinic-microservices"
+  github_branch     = "main"
+
+  tags = local.common_tags
+}
