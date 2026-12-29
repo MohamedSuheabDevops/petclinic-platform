@@ -1,5 +1,6 @@
 name: vets-service
 component: service
+replicaCount: 2
 image:
   name: vets-service
   tag: 7781b8e
