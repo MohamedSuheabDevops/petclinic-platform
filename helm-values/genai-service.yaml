@@ -2,7 +2,7 @@ name: genai-service
 component: service
 image:
   name: genai-service
-  tag: bc333aa
+  tag: 7781b8e
 service:
   port: 8084
 config:
