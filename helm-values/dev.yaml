@@ -3,5 +3,6 @@ environment: dev
 namespace: petclinic-dev
 image:
   project: petclinic-dev
+  registry: 710777064574.dkr.ecr.eu-central-1.amazonaws.com
 rds:
   endpoint: petclinic-dev-mysql.chmwcqcmmi2p.eu-central-1.rds.amazonaws.com

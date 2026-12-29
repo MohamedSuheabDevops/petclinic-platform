@@ -2,7 +2,7 @@ name: vets-service
 component: service
 image:
   name: vets-service
-  tag: v1.0.0
+  tag: 7781b8e
 service:
   port: 8083
 springProfiles: "docker,mysql"

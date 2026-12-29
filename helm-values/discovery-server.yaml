@@ -2,7 +2,7 @@ name: discovery-server
 component: server
 image:
   name: discovery-server
-  tag: v1.0.0
+  tag: 7781b8e
 service:
   port: 8761
 config:

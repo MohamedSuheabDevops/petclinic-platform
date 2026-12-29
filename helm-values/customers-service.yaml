@@ -2,7 +2,7 @@ name: customers-service
 component: service
 image:
   name: customers-service
-  tag: v1.0.0
+  tag: 7781b8e
 service:
   port: 8081
 springProfiles: "docker,mysql"

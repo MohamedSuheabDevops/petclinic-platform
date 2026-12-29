@@ -2,7 +2,7 @@ name: config-server
 component: server
 image:
   name: config-server
-  tag: v1.0.0
+  tag: 7781b8e
 service:
   port: 8888
 config:

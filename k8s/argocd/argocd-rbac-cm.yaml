@@ -1,0 +1,24 @@
+# ArgoCD RBAC (PETPLAT-115). Apply after the install manifest: it replaces the empty argocd-rbac-cm.
+# Users are mapped to roles with "g, <user or SSO group>, role:<name>".
+# A local "developer" user also needs "accounts.developer: login" in argocd-cm.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-rbac-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  # Authenticated users with no role get no access.
+  policy.default: ""
+  policy.csv: |
+    # admin: the built-in role:admin already has full access to applications and settings.
+    g, admin, role:admin
+
+    # developer: view every application, sync dev only (applications are named <service>-dev).
+    p, role:developer, applications, get, */*, allow
+    p, role:developer, applications, sync, default/*-dev, allow
+    p, role:developer, logs, get, */*, allow
+    p, role:developer, projects, get, *, allow
+    g, developer, role:developer

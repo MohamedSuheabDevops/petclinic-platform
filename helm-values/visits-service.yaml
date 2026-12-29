@@ -2,7 +2,7 @@ name: visits-service
 component: service
 image:
   name: visits-service
-  tag: v1.0.0
+  tag: 7781b8e
 service:
   port: 8082
 springProfiles: "docker,mysql"

@@ -4,6 +4,7 @@ environment: prod
 namespace: petclinic-prod
 image:
   project: petclinic-prod
+  registry: 710777064574.dkr.ecr.eu-central-1.amazonaws.com
 rds:
   # UNVERIFIED: copied from the dev endpoint pattern; confirm with `terraform output rds_endpoint` in environments/prod
   endpoint: petclinic-prod-mysql.chmwcqcmmi2p.eu-central-1.rds.amazonaws.com
