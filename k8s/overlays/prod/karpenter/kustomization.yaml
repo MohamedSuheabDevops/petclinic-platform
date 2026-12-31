@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../base/karpenter
+patches:
+  - target:
+      kind: EC2NodeClass
+      name: default
+    patch: |-
+      - op: replace
+        path: /spec/subnetSelectorTerms/0/tags/karpenter.sh~1discovery
+        value: petclinic-prod
+      - op: replace
+        path: /spec/securityGroupSelectorTerms/0/tags/karpenter.sh~1discovery
+        value: petclinic-prod
+      - op: replace
+        path: /spec/instanceProfile
+        value: petclinic-prod-karpenter-node-profile
+      - op: replace
+        path: /spec/tags/Environment
+        value: prod

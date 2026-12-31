@@ -43,6 +43,7 @@ resource "aws_subnet" "public" {
     Name                                  = "${local.name}-public-${var.availability_zones[count.index]}"
     "kubernetes.io/cluster/${local.name}" = "shared"
     "kubernetes.io/role/elb"              = "1"
+    "karpenter.sh/discovery"              = local.name
   })
 }
 
@@ -89,7 +90,10 @@ resource "aws_security_group" "eks_node" {
   description = "EKS worker node security group"
   vpc_id      = aws_vpc.main.id
 
-  tags = merge(local.tags, { Name = "${local.name}-eks-node-sg" })
+  tags = merge(local.tags, {
+    Name                     = "${local.name}-eks-node-sg"
+    "karpenter.sh/discovery" = local.name
+  })
 }
 
 resource "aws_security_group" "rds" {
