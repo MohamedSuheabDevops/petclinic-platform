@@ -375,6 +375,18 @@ resource "aws_eks_addon" "coredns" {
   depends_on = [aws_eks_node_group.this]
 }
 
+# CPU and memory metrics for HorizontalPodAutoscalers and `kubectl top`.
+resource "aws_eks_addon" "metrics_server" {
+  cluster_name                = aws_eks_cluster.this.name
+  addon_name                  = "metrics-server"
+  addon_version               = var.addon_versions.metrics_server
+  resolve_conflicts_on_create = var.addon_resolve_conflicts
+  resolve_conflicts_on_update = var.addon_resolve_conflicts
+  tags                        = local.tags
+
+  depends_on = [aws_eks_node_group.this]
+}
+
 resource "aws_eks_addon" "ebs_csi" {
   cluster_name                = aws_eks_cluster.this.name
   addon_name                  = "aws-ebs-csi-driver"

@@ -187,12 +187,14 @@ variable "addon_versions" {
     kube_proxy         = string
     vpc_cni            = string
     aws_ebs_csi_driver = string
+    metrics_server     = string
   })
   default = {
     coredns            = "v1.14.7-eksbuild.35"
     kube_proxy         = "v1.36.0-eksbuild.65"
     vpc_cni            = "v1.22.4-eksbuild.14"
     aws_ebs_csi_driver = "v1.69.0-eksbuild.1"
+    metrics_server     = "v0.9.2-eksbuild.1"
   }
 }
 

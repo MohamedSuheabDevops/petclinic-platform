@@ -25,6 +25,12 @@ waitFor:
   - {name: config-server, port: 8888}
   - {name: discovery-server, port: 8761}
 environments:
+  dev:
+    autoscaling:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 3
+      targetCPUUtilizationPercentage: 70
   prod:
     replicaCount: 2
     autoscaling:
