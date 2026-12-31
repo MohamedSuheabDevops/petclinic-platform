@@ -116,3 +116,18 @@ output "secrets_config_server_git_password_secret_arn" {
   description = "Secrets Manager ARN for the Config Server Git password (null if not created)"
   value       = module.secrets.config_server_git_password_secret_arn
 }
+
+output "karpenter_role_arn" {
+  description = "IRSA role ARN for the Karpenter controller"
+  value       = module.karpenter.karpenter_role_arn
+}
+
+output "karpenter_queue_name" {
+  description = "SQS interruption queue for Karpenter"
+  value       = module.karpenter.karpenter_queue_name
+}
+
+output "karpenter_instance_profile_name" {
+  description = "Instance profile for Karpenter-launched nodes"
+  value       = module.karpenter.karpenter_instance_profile_name
+}

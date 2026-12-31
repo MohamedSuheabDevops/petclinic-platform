@@ -86,3 +86,13 @@ variable "config_server_git_password" {
   default     = null
   sensitive   = true
 }
+
+variable "budget_alert_email" {
+  description = "Email address for monthly budget alerts (set in terraform.tfvars). No default on purpose."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[^@ ]+@[^@ ]+\\.[^@ ]+$", var.budget_alert_email))
+    error_message = "budget_alert_email must be an email address."
+  }
+}

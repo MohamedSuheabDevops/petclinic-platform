@@ -141,3 +141,18 @@ output "github_oidc_provider_arn" {
   description = "GitHub Actions OIDC provider ARN"
   value       = module.github_oidc.oidc_provider_arn
 }
+
+output "karpenter_role_arn" {
+  description = "IRSA role ARN for the Karpenter controller"
+  value       = module.karpenter.karpenter_role_arn
+}
+
+output "karpenter_queue_name" {
+  description = "SQS interruption queue for Karpenter"
+  value       = module.karpenter.karpenter_queue_name
+}
+
+output "karpenter_instance_profile_name" {
+  description = "Instance profile for Karpenter-launched nodes"
+  value       = module.karpenter.karpenter_instance_profile_name
+}
